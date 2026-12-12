@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>আমার রুটিন</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1d2421;--mute:#6b7571;--line:#e4e6e1;--acc:#1f6f5c;--accbg:#e6f2ee}
+@media (prefers-color-scheme:dark){:root{--bg:#141816;--card:#1c211f;--ink:#e8ece9;--mute:#98a39e;--line:#2c3330;--acc:#5fc4a8;--accbg:#1f332d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:12px 14px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px 4px;font:inherit;font-size:14px}
+nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 2px 0 var(--acc)}
+h1{font-size:20px;margin:6px 0 12px}
+h2{font-size:16px;margin:0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+summary{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.sum{color:var(--mute);font-size:13px}
+.guide{margin:0 14px 10px;padding:8px 10px;background:var(--accbg);border-radius:8px;font-size:14px;white-space:pre-wrap}
+.row{padding:10px 14px;border-top:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tot{color:var(--acc);font-weight:700;cursor:pointer;border:0;background:none;font:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+button.c,button.b{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}
+button.b{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.d{color:#b3402f}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+input[type=number]{width:70px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--mute);padding:7px 10px;font:inherit;font-size:14px}
+.seg button.on{background:var(--accbg);color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 14px;text-align:left;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:400;font-size:12px}
+td.r,th.r{text-align:right}
+.mut{color:var(--mute);font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.box p{margin:6px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ============ ডেটা (এখানে শুরুর সেকশন/টপিক বদলাতে পারেন) ============ */
+const DEFAULT_SECTIONS=[
+{id:"daily",name:"দৈনিক বাধ্যতামূলক",guide:"প্রতিদিন যা অবশ্যই করবেন। কাজ শেষে বা চলাকালীন সময় যোগ করুন।",topics:["গণিত","রচনা লেখা","হাতের লেখা","পত্রিকা ও অন্যান্য পাঠ","বিশ্লেষণ ক্ষমতা","AI প্রশ্নোত্তর সেশন"]},
+{id:"english",name:"ইংরেজি",guide:"শব্দভান্ডার ও ইডিয়ম নিয়মিত চর্চা করুন।",topics:["Vocabulary","Idioms"]},
+{id:"bangla",name:"বাংলা সাহিত্য",guide:"সাহিত্য পাঠ ও নোট তৈরির সময় এখানে যোগ করুন।",topics:["সাহিত্য পাঠ"]},
+{id:"grammar",name:"ব্যাকরণ",guide:"ব্যাকরণ অনুশীলনের সময় এখানে যোগ করুন।",topics:["ব্যাকরণ অনুশীলন"]},
+{id:"exercise",name:"ব্যায়াম",guide:"প্রতিটি ব্যায়ামে কত মিনিট করলেন তা লিখুন।",topics:["Push up","Squats","Belly crunch"]},
+{id:"other",name:"অন্যান্য দৈনিক কাজ",guide:"উপরের কোনোটিতে না পড়লে এখানে নিজের কাজ যোগ করুন।",topics:["অন্যান্য কাজ"]}
+];
+const KEY="routine_tracker_v1",MAXD="2030-12-31";
+const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function seed(){return{sections:DEFAULT_SECTIONS.map(s=>({id:s.id,name:s.name,guide:s.guide,topics:s.topics.map(t=>({id:uid(),name:t}))})),logs:{}}}
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.sections)D=seed();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+
+/* ============ সহায়ক ============ */
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=m=>{m=Math.round(m);if(!m)return"—";const h=Math.floor(m/60),r=m%60;return(h?bn(h)+" ঘ ":"")+(r?bn(r)+" মি":"")};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+let tab="today",date=iso(new Date()),per="day",ref=date;
+const topicName=id=>{for(const s of D.sections)for(const t of s.topics)if(t.id===id)return t.name};
+const $=s=>document.querySelector(s);
+
+/* ============ নেভিগেশন ============ */
+function nav(){
+ const T=[["today","আজ"],["report","রিপোর্ট"],["manage","ম্যানেজ"],["help","গাইড"]];
+ $("#nav").innerHTML=T.map(([k,v])=>`<button class="${tab==k?"on":""}" onclick="go('${k}')">${v}</button>`).join("");
+}
+function go(t){tab=t;render()}
+function render(){nav();({today:vToday,report:vReport,manage:vManage,help:vHelp})[tab]();window.scrollTo(0,0)}
+
+/* ============ আজ / এন্ট্রি ============ */
+let openSec={};
+function vToday(){
+ const L=D.logs[date]||{};
+ const all=Object.values(L).reduce((a,b)=>a+b,0);
+ let h=`<h1>আজকের রুটিন</h1><div class="bar"><button class="c" onclick="shift(-1)">‹</button>
+ <input type="date" value="${date}" max="${MAXD}" onchange="date=this.value||date;render()">
+ <button class="c" onclick="shift(1)">›</button><span class="mut">মোট: ${fmt(all)}</span></div>`;
+ for(const s of D.sections){
+  const st=s.topics.reduce((a,t)=>a+(L[t.id]||0),0);
+  h+=`<details ${openSec[s.id]!==false?"open":""} ontoggle="openSec['${s.id}']=this.open"><summary><h2>${esc(s.name)}</h2><span class="sum">${fmt(st)}</span></summary>
+  ${s.guide?`<div class="guide">${esc(s.guide)}</div>`:""}`;
+  if(!s.topics.length)h+=`<div class="row mut">কোনো টপিক নেই। "ম্যানেজ" থেকে যোগ করুন।</div>`;
+  for(const t of s.topics){
+   h+=`<div class="row"><div class="top"><span>${esc(t.name)}</span><button class="tot" onclick="setExact('${t.id}')">${fmt(L[t.id]||0)}</button></div>
+   <div class="ctl">${[5,10,15,30,60].map(m=>`<button class="c" onclick="add('${t.id}',${m})">+${bn(m)}</button>`).join("")}
+   <input type="number" min="1" id="n${t.id}" placeholder="সময়" inputmode="numeric">
+   <select id="u${t.id}"><option value="1">মিনিট</option><option value="60">ঘণ্টা</option></select>
+   <button class="b" onclick="addCustom('${t.id}')">যোগ</button></div></div>`;
+  }
+  h+=`</details>`;
+ }
+ $("#app").innerHTML=h;
+}
+function shift(n){const d=addDays(date,n);if(d<=MAXD){date=d;render()}}
+function add(id,m){const L=D.logs[date]=D.logs[date]||{};L[id]=(L[id]||0)+m;save();render()}
+function addCustom(id){const v=parseFloat($("#n"+id).value),u=+$("#u"+id).value;if(!(v>0))return;add(id,v*u)}
+function setExact(id){
+ const cur=(D.logs[date]||{})[id]||0;
+ const v=prompt("মোট কত মিনিট? (সংশোধন করতে নতুন সংখ্যা দিন, মুছতে 0)",cur);
+ if(v===null)return;const n=parseFloat(v);if(isNaN(n)||n<0)return;
+ const L=D.logs[date]=D.logs[date]||{};if(n==0)delete L[id];else L[id]=n;
+ if(!Object.keys(L).length)delete D.logs[date];save();render();
+}
+
+/* ============ রিপোর্ট ============ */
+function range(){
+ const d=parse(ref);let a,b;
+ if(per=="day")a=b=ref;
+ else if(per=="week"){const k=(d.getDay()+1)%7;a=addDays(ref,-k);b=addDays(a,6)} // শনি–শুক্র
+ else if(per=="month"){a=iso(new Date(d.getFullYear(),d.getMonth(),1));b=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+ else{a=d.getFullYear()+"-01-01";b=d.getFullYear()+"-12-31"}
+ return[a,b];
+}
+function moveRef(n){
+ const d=parse(ref);
+ if(per=="day")d.setDate(d.getDate()+n);else if(per=="week")d.setDate(d.getDate()+7*n);
+ else if(per=="month")d.setMonth(d.getMonth()+n);else d.setFullYear(d.getFullYear()+n);
+ ref=iso(d);render();
+}
+function vReport(){
+ const[a,b]=range(),today=iso(new Date());
+ const sum={},days={},last={};
+ for(const[dt,L]of Object.entries(D.logs))for(const[id,m]of Object.entries(L)){
+  if(dt>=a&&dt<=b){sum[id]=(sum[id]||0)+m;(days[id]=days[id]||new Set()).add(dt)}
+  if(!last[id]||dt>last[id])last[id]=dt;
+ }
+ const lbl=a==b?bnDate(a):bnDate(a)+" – "+bnDate(b);
+ let tot=0,h=`<h1>রিপোর্ট</h1><div class="bar"><div class="seg">${[["day","দৈনিক"],["week","সাপ্তাহিক"],["month","মাসিক"],["year","বাৎসরিক"]].map(([k,v])=>`<button class="${per==k?"on":""}" onclick="per='${k}';render()">${v}</button>`).join("")}</div></div>
+ <div class="bar"><button class="c" onclick="moveRef(-1)">‹</button><input type="date" value="${ref}" max="${MAXD}" onchange="ref=this.value||ref;render()"><button class="c" onclick="moveRef(1)">›</button></div>
+ <p class="mut">${lbl}</p>`;
+ let body="";
+ for(const s of D.sections){
+  const st=s.topics.reduce((x,t)=>x+(sum[t.id]||0),0);tot+=st;
+  body+=`<details open><summary><h2>${esc(s.name)}</h2><span class="sum">${fmt(st)}</span></summary><table><tr><th>টপিক</th><th class="r">সময়</th><th class="r">দিন</th><th class="r">শেষবার</th></tr>`;
+  for(const t of s.topics){
+   const l=last[t.id],ago=l?Math.round((parse(today)-parse(l))/864e5):null;
+   body+=`<tr><td>${esc(t.name)}</td><td class="r">${fmt(sum[t.id]||0)}</td><td class="r">${bn((days[t.id]||[]).size||0)}</td><td class="r mut">${l?(ago==0?"আজ":bn(ago)+" দিন আগে"):"—"}</td></tr>`;
+  }
+  body+=`</table></details>`;
+ }
+ $("#app").innerHTML=h+`<div class="box"><b>এই সময়ে মোট: ${fmt(tot)}</b></div>`+body+`<p class="mut">সাপ্তাহিক রিপোর্ট শনিবার থেকে শুক্রবার ধরে। "শেষবার" মানে ওই টপিকে সর্বশেষ কবে সময় দিয়েছেন (সব তারিখ ধরে)।</p>`;
+}
+function bnDate(s){const d=parse(s);return bn(d.getDate())+" "+["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][d.getMonth()]+" "+bn(d.getFullYear())}
+
+/* ============ ম্যানেজ (সেকশন/টপিক যোগ, নাম বদল, মুছা, ব্যাকআপ) ============ */
+function vManage(){
+ let h=`<h1>ম্যানেজ</h1><div class="box"><button class="b" onclick="addSec()">+ নতুন সেকশন</button></div>`;
+ D.sections.forEach((s,i)=>{
+  h+=`<details><summary><h2>${esc(s.name)}</h2><span class="sum">${bn(s.topics.length)} টপিক</span></summary>
+  <div class="row"><div class="ctl" style="margin:0"><button class="c" onclick="renSec(${i})">নাম বদলান</button>
+  <button class="c" onclick="mv(${i},-1)">↑</button><button class="c" onclick="mv(${i},1)">↓</button>
+  <button class="c d" onclick="delSec(${i})">সেকশন মুছুন</button></div>
+  <p class="mut" style="margin-bottom:4px">এই সেকশনের গাইড (আজ পাতায় দেখাবে):</p>
+  <textarea rows="3" style="width:100%" onchange="D.sections[${i}].guide=this.value;save()">${esc(s.guide||"")}</textarea></div>`;
+  s.topics.forEach((t,j)=>{h+=`<div class="row top"><span>${esc(t.name)}</span><span><button class="c" onclick="renTopic(${i},${j})">নাম</button> <button class="c d" onclick="delTopic(${i},${j})">মুছুন</button></span></div>`});
+  h+=`<div class="row"><div class="ctl" style="margin:0"><input id="nt${i}" placeholder="নতুন টপিকের নাম"><button class="b" onclick="addTopic(${i})">+ টপিক</button></div></div></details>`;
+ });
+ h+=`<div class="box"><b>ব্যাকআপ</b><p class="mut">ডেটা এই ব্রাউজারেই সেভ থাকে। নিয়মিত ব্যাকআপ ফাইল নামিয়ে রাখুন।</p>
+ <div class="ctl"><button class="b" onclick="exp()">ব্যাকআপ নামান</button><button class="c" onclick="$('#imp').click()">ব্যাকআপ ফেরত আনুন</button>
+ <input type="file" id="imp" class="hide" accept=".json" onchange="imp(this.files[0])"></div></div>`;
+ $("#app").innerHTML=h;
+}
+function addSec(){const n=prompt("সেকশনের নাম?");if(n&&n.trim()){D.sections.push({id:uid(),name:n.trim(),guide:"",topics:[]});save();render()}}
+function renSec(i){const n=prompt("নতুন নাম",D.sections[i].name);if(n&&n.trim()){D.sections[i].name=n.trim();save();render()}}
+function mv(i,d){const j=i+d;if(j<0||j>=D.sections.length)return;[D.sections[i],D.sections[j]]=[D.sections[j],D.sections[i]];save();render()}
+function delSec(i){if(confirm("সেকশন ও তার সব টপিক মুছবেন? (আগের রিপোর্ট ডেটা সেভ থাকবে কিন্তু দেখাবে না)")){D.sections.splice(i,1);save();render()}}
+function addTopic(i){const el=$("#nt"+i),n=el.value.trim();if(n){D.sections[i].topics.push({id:uid(),name:n});save();render()}}
+function renTopic(i,j){const n=prompt("নতুন নাম",D.sections[i].topics[j].name);if(n&&n.trim()){D.sections[i].topics[j].name=n.trim();save();render()}}
+function delTopic(i,j){if(confirm("টপিকটি মুছবেন?")){D.sections[i].topics.splice(j,1);save();render()}}
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="routine-backup-"+iso(new Date())+".json";a.click()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sections||!x.logs)throw 0;if(confirm("বর্তমান ডেটা বদলে ব্যাকআপ বসাবেন?")){D=x;save();render()}}catch(e){alert("ফাইলটি সঠিক ব্যাকআপ নয়")}};r.readAsText(f)}
+
+/* ============ গাইড ============ */
+function vHelp(){
+ const G=[["আজ পাতা — সময় যোগ","উপরে তারিখ বদলে আগের দিনের এন্ট্রিও দিতে পারেন (২০৩০ পর্যন্ত)। টপিকের নিচের +৫, +১০, +৩০, +৬০ বাটনে ট্যাপ করলে মিনিট যোগ হয়। অন্য সময় হলে ঘরে সংখ্যা লিখে মিনিট/ঘণ্টা বেছে \"যোগ\" চাপুন। ভুল হলে ডানের সময়ের (নীল) লেখায় ট্যাপ করে সঠিক মোট মিনিট দিন; মুছতে 0 দিন।"],
+ ["রিপোর্ট পাতা","দৈনিক/সাপ্তাহিক/মাসিক/বাৎসরিক বেছে নিন। ‹ › দিয়ে আগের-পরের সময়ে যান। প্রতিটি টপিকে দেখাবে: মোট সময়, কত দিন করেছেন, এবং শেষবার কবে করেছেন।"],
+ ["ম্যানেজ — সেকশন ও টপিক","নতুন সেকশন যোগ, নাম বদল, ওপর-নিচ করা ও মোছা যায়। সেকশন খুলে নতুন টপিক যোগ করুন। প্রতিটি সেকশনের গাইড লেখার ঘরও এখানে আছে, যা আজ পাতায় দেখাবে।"],
+ ["ব্যাকআপ","সপ্তাহে একবার \"ব্যাকআপ নামান\" চাপুন। ফোন/ব্রাউজার বদলালে বা ডেটা মুছে গেলে \"ব্যাকআপ ফেরত আনুন\" দিয়ে সব ফেরত পাবেন।"],
+ ["অ্যাপ আপডেট","index.html ফাইলে বদল করে GitHub-এ আবার আপলোড করলেই অ্যাপ আপডেট হবে। আপনার ডেটা মুছবে না।"]];
+ $("#app").innerHTML="<h1>ব্যবহার গাইড</h1>"+G.map(([a,b])=>`<div class="box"><b>${a}</b><p>${b}</p></div>`).join("");
+}
+render();
+</script>
+</body>
+</html>
